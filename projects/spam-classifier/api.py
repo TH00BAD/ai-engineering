@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 import pickle
+from mangum import Mangum
 
 with open('model.pkl', 'rb') as f:
     model = pickle.load(f)
@@ -8,7 +9,7 @@ with open('model.pkl', 'rb') as f:
 with open('vectorizer.pkl', 'rb') as f:
     vectorizer = pickle.load(f)
 
-app = FastAPI(title="Spam Classifier API")
+app = FastAPI()
 
 class Message(BaseModel):
     text: str
@@ -27,3 +28,5 @@ def predict(message: Message):
 @app.get("/")
 def home():
     return {"status": "Spam Classifier API is running"}
+
+handler = Mangum(app)
