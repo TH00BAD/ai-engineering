@@ -1,32 +1,39 @@
-from anthropic import Anthropic
+import os
+from pathlib import Path
 
-client = Anthropic()
+from dotenv import load_dotenv
+from google import genai
+from google.genai import types
+
+load_dotenv(Path(__file__).with_name(".env"))
+api_key = os.getenv("GEMINI_API_KEY")
+if not api_key:
+    raise RuntimeError("GEMINI_API_KEY is missing. Add it to projects/rag-chatbot/.env.")
+
+client = genai.Client(api_key=api_key)
+chat_session = client.chats.create(
+    model="gemini-flash-lite-latest",
+    config=types.GenerateContentConfig(max_output_tokens=1024),
+)
 
 conversation_history = []
 
 def chat(user_message):
 
+    response = chat_session.send_message(user_message)
+    assistant_message = response.text or ""
     conversation_history.append({
         "role": "user",
-        "content": user_message
+        "parts": [user_message]
     })
-
-    response = client.messages.create(
-        model="claude-3-5-sonnet-20241022",
-        max_tokens=1024,
-        system="You are a helpful AI assistant. Be concise and direct.",
-        messages=conversation_history
-    )
-
-    assistant_message = response.content[0].text
     conversation_history.append({
-        "role": "assistant",
-        "content": assistant_message
+        "role": "model",
+        "parts": [assistant_message]
     })
 
     return assistant_message
 
-print("=== Claude Chatbot ===\n")
+print("=== Gemini Chatbot ===\n")
 
 response1 = chat("What is machine learning in one sentence?")
 print(f"Q: What is machine learning in one sentence?\nA: {response1}\n")
@@ -39,4 +46,4 @@ print(f"Q: How is that different from deep learning?\nA: {response3}\n")
 
 print("=== Conversation History ===")
 for msg in conversation_history:
-    print(f"{msg['role'].upper()}: {msg['content'][:100]}...")
+    print(f"{msg['role'].upper()}: {msg['parts'][0][:100]}...")

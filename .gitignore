@@ -11,6 +11,7 @@ venv/
 # SSH and credentials (NEVER commit these!)
 *.pem
 *.key
+.env
 id_rsa
 id_ed25519
 .ssh/
