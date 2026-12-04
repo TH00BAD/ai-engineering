@@ -19,7 +19,6 @@ chat_session = client.chats.create(
 conversation_history = []
 
 def chat(user_message):
-
     response = chat_session.send_message(user_message)
     assistant_message = response.text or ""
     conversation_history.append({

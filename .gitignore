@@ -11,9 +11,15 @@ venv/
 # SSH and credentials (NEVER commit these!)
 *.pem
 *.key
+*.pub
 .env
+.env.*
+terminal_history.txt
+id_*
 id_rsa
 id_ed25519
+/ai-engineering
+/ai-engineering.pub
 .ssh/
 
 # OS
